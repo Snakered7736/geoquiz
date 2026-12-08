@@ -8,6 +8,7 @@ import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 
 private const val TAG = "MainActivity"
@@ -21,6 +22,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var nextButton: ImageButton
     private lateinit var prevButton: ImageButton
     private lateinit var questionTextView: TextView
+    private var currentToast: Toast? = null
 
     private val quizViewModel: QuizViewModel by viewModels()
 
@@ -119,15 +121,20 @@ class MainActivity : AppCompatActivity() {
             R.string.incorrect_toast
         }
 
-        Toast.makeText(this, messageResId, Toast.LENGTH_SHORT)
-            .show()
+        currentToast?.cancel()
+        val toast = Toast.makeText(this, messageResId, Toast.LENGTH_SHORT)
+        toast.show()
+        currentToast = toast
 
         quizViewModel.saveAnswer(userAnswer)
         updateQuestion()
 
         if (quizViewModel.allAnswered) {
-            val result = getString(R.string.result_toast, quizViewModel.percent)
-            Toast.makeText(this, result, Toast.LENGTH_LONG)
+            val result = getString(R.string.result_message, quizViewModel.percent)
+            AlertDialog.Builder(this)
+                .setTitle(R.string.result_title)
+                .setMessage(result)
+                .setPositiveButton(R.string.ok_button, null)
                 .show()
         }
     }
